@@ -6,6 +6,35 @@ The version field in `package.json` is bumped exactly once per branch (single pa
 
 ## [Unreleased]
 
+## [0.4.6] - Changelog catch-up
+
+- Documentation only: adds the 0.4.4 and 0.4.5 entries below. No functional changes.
+
+## [0.4.5] - Upstream sync: wealth-management removal
+
+- **Merged 15 upstream commits** from `anthropics/financial-services` (#1). Conflicts resolved: kept this fork's generated `.claude-plugin/marketplace.json`; kept both the fork's copilot-cli drift note and upstream's new `.ps1` pure-ASCII rule in `CLAUDE.md`.
+- **Upstream removed the `wealth-management` vertical** (anthropics/financial-services#349). Effects on the port:
+  - `verticals/wealth-management/` mirror removed. `scripts/sync-copilot.py` now prunes mirror dirs (verticals and specialists) whose source is gone, and `scripts/check.py` flags any orphaned mirror.
+  - Slash commands: `/client-review`, `/client-report` and `/proposal` now point at the skill copies `meeting-prep-agent` still bundles. **`/financial-plan`, `/tlh` and `/rebalance` are removed** along with their skills. 36 commands now (11 agents + 25 skills), down from 39.
+  - The umbrella plugin bundles 63 unique skills (was 66).
+  - `check.py` treats `meeting-prep-agent`'s `client-report`, `client-review` and `investment-proposal` as agent-owned skills (no vertical source), and fails if any `commands/MAPPING.md` row points at a file that doesn't exist.
+  - `registry.mjs` presence text computes the slash-command count instead of hardcoding 39, and no longer advertises `/financial-plan`, `/tlh` or `/rebalance`. README, `RECOMMENDATIONS.md` and `CLAUDE.md` counts updated.
+- **Fix: `plugin-validate` CI.** The generated `.claude-plugin/marketplace.json` carried top-level `displayName` and `_generated` keys that `claude plugin validate` rejects, so plugin-validate had failed on `main` since 0.4.2. The generator no longer writes them; the "generated, do not edit" note is now part of `description`.
+
+## [0.4.4] - Umbrella orchestrator, upstream-sync and tooling fixes
+
+- **Umbrella orchestrator.** The routing agent (`agents/financial-services.md`) listed six connectors that don't exist (`capiq`, `msft365`, `sec`, `web`, `polygon`, `alpaca`) and still said `.mcp.json` shipped them disabled. It now lists the real catalog from `mcp/.mcp.json.template` and explains that `.mcp.json` ships empty and how to opt in.
+- **Computed counts.** Specialist, skill and slash-command counts in the umbrella `plugin.json`, the marketplace description and the plugin README are computed by `sync-copilot.py` instead of hardcoded.
+- **Fix: `financial-analysis/.mcp.json` was invalid JSON** (missing comma after `egnyte`, unclosed `box` block, inherited from upstream). `check.py` now parses every `.mcp.json` and `.mcp.json.template`.
+- **Fix: upstream-sync workflow**, which had failed on every run:
+  - `gh` resolved the default repo to the `upstream` remote, so label and PR calls went to `anthropics/financial-services`. Pinned with `GH_REPO`.
+  - Creates the `upstream-sync` label (needs `issues: write`) and no longer lets a label problem block the PR.
+  - Reuses a single `sync/upstream` branch and updates its open PR, instead of pushing a new timestamped branch every run (172 orphaned branches were cleaned up). A run is skipped while that branch has manual commits, so a hand-resolved conflict isn't overwritten.
+  - Conflicts on the fork-generated `.claude-plugin/marketplace.json` are resolved to this fork's version automatically.
+  - `actions/checkout@v5`, `actions/setup-python@v6` (Node 20 deprecation).
+- **Fix: version bumps were skipped on Windows.** `scripts/version_bump.py` passed backslash paths to `git show <ref>:<path>`, so every plugin looked new and the pre-commit hook never bumped anything. It now uses POSIX paths.
+- `CLAUDE.md` and `.github/copilot-instructions.md`: `.claude-plugin/marketplace.json` is generated in this fork; don't hand-edit it or register agents in it.
+
 ## [0.4.3] - Empty MCP servers in umbrella by default
 
 - **Bug fix.** Copilot CLI's plugin host attempts to connect to every server listed in a plugin's `.mcp.json` on plugin load, **ignoring `disabled: true` flags**. The 0.4.2 umbrella shipped the full 12-connector catalog with `disabled: true`, but Copilot CLI tried to connect anyway, surfacing user-visible "Failed to connect to MCP server" errors for paid connectors (Daloopa, Moody's, FactSet, S&P Global, Morningstar, ...).
