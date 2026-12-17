@@ -42,11 +42,10 @@ The wrappers under `commands/` are **generated** by `scripts/sync-copilot.py` fr
 | `/portfolio` | private-equity | skill | `verticals/private-equity/commands/portfolio.md` |
 | `/value-creation` | private-equity | skill | `verticals/private-equity/commands/value-creation.md` |
 | `/ai-readiness` | private-equity | skill | `verticals/private-equity/commands/ai-readiness.md` |
-| `/financial-plan` | wealth-management | agent | `verticals/wealth-management/commands/financial-plan.md` |
-| `/client-review` | wealth-management | agent | `verticals/wealth-management/commands/client-review.md` |
-| `/tlh` | wealth-management | skill | `verticals/wealth-management/commands/tlh.md` |
-| `/rebalance` | wealth-management | skill | `verticals/wealth-management/commands/rebalance.md` |
-| `/proposal` | wealth-management | skill | `verticals/wealth-management/commands/proposal.md` |
-| `/client-report` | wealth-management | skill | `verticals/wealth-management/commands/client-report.md` |
+| `/client-review` | meeting-prep-agent | agent | `extensions/financial-services/specialists/meeting-prep-agent/skills/client-review/SKILL.md` |
+| `/proposal` | meeting-prep-agent | skill | `extensions/financial-services/specialists/meeting-prep-agent/skills/investment-proposal/SKILL.md` |
+| `/client-report` | meeting-prep-agent | skill | `extensions/financial-services/specialists/meeting-prep-agent/skills/client-report/SKILL.md` |
 
-**Total**: 12 agents, 27 skills, 39 commands.
+**Total**: 11 agents, 25 skills, 36 commands.
+
+> Upstream removed the wealth-management vertical (#349). `/client-review`, `/client-report` and `/proposal` now point at the skill copies `meeting-prep-agent` still bundles; `/financial-plan`, `/tlh` and `/rebalance` were dropped with their skills.

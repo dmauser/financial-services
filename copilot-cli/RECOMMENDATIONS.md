@@ -76,15 +76,14 @@ The gl-reconciler dispatches reader subagents that cannot write or call MCPs (co
 
 ## 5. Wealth advisor - quarterly client cycle
 
-**Goal**: review packages, rebalance, harvest losses.
+**Goal**: review the client's position, draft a proposal, produce the quarterly report.
 
 **Connectors**: `morningstar`, optionally `daloopa` for individual-stock detail.
 
 ```text
 > Use the meeting-prep-agent specialist for client ${name} - load the latest performance from ./clients/${name}/
 > /client-review for ${name}
-> /rebalance ${name}'s portfolio against the moderate model, drift threshold 5%
-> /tlh for ${name} year-to-date - exclude wash-sale candidates
+> /proposal for ${name} - moderate model, explain changes vs. current allocation
 > /client-report for ${name} Q2 2026
 ```
 

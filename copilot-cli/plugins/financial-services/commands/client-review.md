@@ -1,15 +1,15 @@
 ---
 name: client-review
-description: Prep for a client review meeting
-source: verticals/wealth-management/commands/client-review.md
-tags: [command-agent, wealth-management]
+description: Prepare for client review meetings with portfolio performance summary, allocation analysis, talking points, and action items. Pulls together account data into a concise meeting-ready format. Use before quarterly reviews, annual checkups, or ad-hoc client meetings. Triggers on "client review", "meeting prep for [client]", "quarterly review", "prep for [client name]", or "client meeting".
+source: extensions/financial-services/specialists/meeting-prep-agent/skills/client-review/SKILL.md
+tags: [command-agent, meeting-prep-agent]
 ---
 
 # /client-review
 
-Wrapper for the `/client-review` slash command (vertical: **wealth-management**, kind: **agent**).
+Wrapper for the `/client-review` slash command (vertical: **meeting-prep-agent**, kind: **agent**).
 
-The full workflow lives in [`verticals/wealth-management/commands/client-review.md`](verticals/wealth-management/commands/client-review.md). When this agent is selected,
+The full workflow lives in [`extensions/financial-services/specialists/meeting-prep-agent/skills/client-review/SKILL.md`](extensions/financial-services/specialists/meeting-prep-agent/skills/client-review/SKILL.md). When this agent is selected,
 load that file's instructions verbatim and execute its workflow. Inputs and
 clarification questions are defined there.
 

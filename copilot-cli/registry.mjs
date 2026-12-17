@@ -311,12 +311,12 @@ export const inventoryCounts = {
 export const presence =
     `[financial-services] The Claude for Financial Services extension is LOADED in this session ` +
     `(${inventoryCounts.specialists} specialists, ${inventoryCounts.verticals} verticals, ` +
-    `${inventoryCounts.cmdAgents} command-agents, ${inventoryCounts.tools} tools, plus 39 slash commands). ` +
+    `${inventoryCounts.cmdAgents} command-agents, ${inventoryCounts.tools} tools, plus ${inventoryCounts.cmdAgents + inventoryCounts.cmdSkills} slash commands). ` +
     `Discovery: call \`fs_capabilities\` for the full map; \`fs_instructions\` for compliance posture; ` +
     `\`fs_mcp_status\` for enabled data connectors. ` +
     `Slash commands: \`/dcf\`, \`/lbo\`, \`/comps\`, \`/cim\`, \`/earnings\`, \`/initiate\`, \`/ic-memo\`, ` +
-    `\`/3-statement-model\`, \`/merger-model\`, \`/client-review\`, \`/financial-plan\`, \`/debug-model\`, ` +
-    `plus 27 more (\`/buyer-list\`, \`/teaser\`, \`/morning-note\`, \`/tlh\`, \`/rebalance\`, \`/screen\`, ...). ` +
+    `\`/3-statement-model\`, \`/merger-model\`, \`/client-review\`, \`/debug-model\`, ` +
+    `plus more (\`/buyer-list\`, \`/teaser\`, \`/morning-note\`, \`/proposal\`, \`/client-report\`, \`/screen\`, ...). ` +
     `Type \`/fs-help\` to list everything. ` +
     `Tool naming: \`fs_<slug>_role\` loads an agent system prompt, \`fs_<slug>_skill_<name>\` loads a skill. ` +
     `When the user mentions investment banking, equity research, private equity, wealth management, ` +
@@ -411,7 +411,7 @@ export function buildCommands(getSession) {
                 "the full specialist + vertical + slash-command map. Then list the most useful " +
                 "slash commands (`/dcf`, `/comps`, `/lbo`, `/cim`, `/earnings`, `/ic-memo`, " +
                 "`/initiate`, `/3-statement-model`, `/merger-model`, `/client-review`, " +
-                "`/financial-plan`, `/debug-model`) with one-line examples.",
+                "`/debug-model`) with one-line examples.",
         );
     };
     commands.push({

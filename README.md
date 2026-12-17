@@ -47,7 +47,7 @@ Restart Copilot CLI after `init`. The extension surfaces as `financial-services`
 # 1. Register the marketplace (one-time)
 copilot plugin marketplace add dmauser/financial-services
 
-# 2. Install the umbrella (one plugin = all 10 specialists + 66 skills + 39 slash commands + orchestrator)
+# 2. Install the umbrella (one plugin = all 10 specialists + 63 skills + 36 slash commands + orchestrator)
 copilot plugin install financial-services@financial-services-copilot
 
 # 3. Verify
@@ -58,7 +58,7 @@ copilot plugin uninstall financial-services@financial-services-copilot
 copilot plugin marketplace remove financial-services-copilot
 ```
 
-The umbrella plugin source is generated at [`copilot-cli/plugins/financial-services/`](./copilot-cli/plugins/financial-services/) by `scripts/sync-copilot.py` from the canonical `plugins/` tree and drift-checked by `scripts/check.py`. It bundles all 10 specialist agents, all 66 unique skills, all 39 slash commands, the shared MCP template, **and** a markdown orchestrator at `agents/financial-services.md` that routes incoming requests to the right specialist (mimicking Path A's `fs_capabilities` behavior).
+The umbrella plugin source is generated at [`copilot-cli/plugins/financial-services/`](./copilot-cli/plugins/financial-services/) by `scripts/sync-copilot.py` from the canonical `plugins/` tree and drift-checked by `scripts/check.py`. It bundles all 10 specialist agents, all 63 unique skills, all 36 slash commands, the shared MCP template, **and** a markdown orchestrator at `agents/financial-services.md` that routes incoming requests to the right specialist (mimicking Path A's `fs_capabilities` behavior).
 
 Want the upstream Claude per-specialist plugins instead? Install from upstream directly:
 
@@ -88,10 +88,9 @@ Once the extension is loaded (Path A), the following slash commands are register
 | `/earnings` | Equity research | `/earnings AAPL` |
 | `/initiate` | Equity research | `/initiate ASML` |
 | `/ic-memo` | Private equity | `/ic-memo "Series B Acme"` |
-| `/financial-plan` | Wealth management | `/financial-plan "Smith family, retire 2032"` |
-| `/client-review` | Wealth management | `/client-review "Q3 review for Acme Foundation"` |
+| `/client-review` | Client meetings (meeting-prep-agent) | `/client-review "Q3 review for Acme Foundation"` |
 
-Plus 27 single-shot skills: `/buyer-list`, `/teaser`, `/one-pager`, `/process-letter`, `/deal-tracker`, `/morning-note`, `/sector`, `/screen`, `/catalysts`, `/thesis`, `/earnings-preview`, `/model-update`, `/dd-checklist`, `/dd-prep`, `/unit-economics`, `/returns`, `/source`, `/screen-deal`, `/portfolio`, `/value-creation`, `/ai-readiness`, `/tlh`, `/rebalance`, `/proposal`, `/client-report`, `/competitive-analysis`, `/ppt-template`.
+Plus 25 single-shot skills: `/buyer-list`, `/teaser`, `/one-pager`, `/process-letter`, `/deal-tracker`, `/morning-note`, `/sector`, `/screen`, `/catalysts`, `/thesis`, `/earnings-preview`, `/model-update`, `/dd-checklist`, `/dd-prep`, `/unit-economics`, `/returns`, `/source`, `/screen-deal`, `/portfolio`, `/value-creation`, `/ai-readiness`, `/proposal`, `/client-report`, `/competitive-analysis`, `/ppt-template`.
 
 Discovery: type **`/fs-help`** (or `/finance-help`) to print the full capability map and the most useful command examples without leaving the chat.
 
@@ -186,7 +185,7 @@ copilot plugin marketplace add dmauser/financial-services
 copilot plugin install financial-services@financial-services-copilot
 ```
 
-The umbrella delivers all 10 named specialists, all 66 unique skills, all 39 slash commands, the 12 MCP connectors (disabled by default), and the compliance/house-style instructions in a single install. See [`copilot-cli/README.md`](./copilot-cli/README.md) for the full install reference and [`copilot-cli/RECOMMENDATIONS.md`](./copilot-cli/RECOMMENDATIONS.md) for day-in-the-life workflows. For full runtime tool registration (the `fs_*` discovery tools), prefer Path A above.
+The umbrella delivers all 10 named specialists, all 63 unique skills, all 36 slash commands, the 12 MCP connectors (disabled by default), and the compliance/house-style instructions in a single install. See [`copilot-cli/README.md`](./copilot-cli/README.md) for the full install reference and [`copilot-cli/RECOMMENDATIONS.md`](./copilot-cli/RECOMMENDATIONS.md) for day-in-the-life workflows. For full runtime tool registration (the `fs_*` discovery tools), prefer Path A above.
 
 ---
 
@@ -253,9 +252,9 @@ Start with **financial-analysis** — it carries the shared modeling skills and 
 | **[investment-banking](./plugins/vertical-plugins/investment-banking)** | CIMs, teasers, process letters, buyer lists, merger models, deal tracking. |
 | **[equity-research](./plugins/vertical-plugins/equity-research)** | Earnings notes, initiations, model updates, thesis and catalyst tracking. |
 | **[private-equity](./plugins/vertical-plugins/private-equity)** | Sourcing, screening, diligence checklists, IC memos, portfolio monitoring. |
-| **[wealth-management](./plugins/vertical-plugins/wealth-management)** | Client reviews, financial plans, rebalancing, reporting, TLH. |
 | **[fund-admin](./plugins/vertical-plugins/fund-admin)** | GL recon, break tracing, accruals, roll-forwards, variance commentary, NAV tie-out. |
 | **[operations](./plugins/vertical-plugins/operations)** | KYC document parsing and rules-grid evaluation. |
+| **[claude-for-financial-advisors](./claude-for-financial-advisors)** | Advisor workflows: meeting prep and follow-up, compliance pre-check, prospect intake, rebalance review, alts and estate briefs, on live data from the advisor's CRM, portfolio, planning, and estate platforms. |
 | **[lseg](./plugins/partner-built/lseg)** *(partner)* | Bond RV, swap curves, FX carry, options vol, macro-rates monitoring on LSEG data. |
 | **[sp-global](./plugins/partner-built/spglobal)** *(partner)* | Tear sheets, earnings previews, funding digests on S&P Capital IQ. |
 
@@ -375,20 +374,6 @@ These are reference templates — they get better when you tune them to how your
 | portfolio-monitoring | `/portfolio` | Track portfolio company KPIs and variances |
 | value-creation-plan | `/value-creation` | Post-close 100-day plans and EBITDA bridges |
 | ai-readiness | `/ai-readiness` | Assess a portfolio company's AI readiness |
-
-</details>
-
-<details>
-<summary><b>wealth-management</b> — advisor workflows</summary>
-
-| Skill | Command | Description |
-|---|---|---|
-| client-review | `/client-review` | Prep for client meetings with performance and talking points |
-| financial-plan | `/financial-plan` | Retirement, education, estate, and cash-flow projections |
-| portfolio-rebalance | `/rebalance` | Allocation drift analysis and tax-aware rebalancing |
-| client-report | `/client-report` | Client-facing performance reports |
-| investment-proposal | `/proposal` | Proposals for prospective clients |
-| tax-loss-harvesting | `/tlh` | Identify TLH opportunities and manage wash sales |
 
 </details>
 
