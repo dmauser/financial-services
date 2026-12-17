@@ -25,6 +25,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write  # labels are an issues-API resource
 
 env:
   UPSTREAM_REPO: anthropics/financial-services
@@ -154,8 +155,14 @@ jobs:
             echo "- [ ] If a new agent/vertical landed upstream, \`copilot-cli/commands/MAPPING.md\` reflects it"
           } > "$BODY_FILE"
           BRANCH="${{ steps.branch.outputs.name }}"
-          gh label create "upstream-sync" --color "0e8a16" \
-            --description "Automated sync from upstream" 2>/dev/null || true
+          # Label is nice-to-have: never let it block the PR.
+          LABEL_ARGS=()
+          if gh label list --search "upstream-sync" --json name --jq '.[].name' | grep -qx "upstream-sync" \
+             || gh label create "upstream-sync" --color "0e8a16" --description "Automated sync from upstream"; then
+            LABEL_ARGS=(--label "upstream-sync")
+          else
+            echo "::warning::could not create label 'upstream-sync'; opening PR without it"
+          fi
           EXISTING=$(gh pr list --head "${BRANCH}" --base "${TARGET_BRANCH}" --state open --json number --jq '.[0].number')
           if [ -n "${EXISTING}" ]; then
             echo "Updating existing PR #${EXISTING}"
@@ -167,7 +174,7 @@ jobs:
               --head   "${BRANCH}" \
               --title  "${TITLE}" \
               --body-file "$BODY_FILE" \
-              --label  "upstream-sync" \
+              "${LABEL_ARGS[@]}" \
               $DRAFT_FLAG
           fi
 
