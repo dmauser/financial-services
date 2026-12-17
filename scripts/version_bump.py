@@ -82,7 +82,8 @@ def plugin_root(plugin_json: Path) -> Path:
 
 
 def rel(p: Path) -> str:
-    return str(p.relative_to(ROOT))
+    # POSIX separators: used in `git show <ref>:<path>`, which rejects backslashes on Windows.
+    return p.relative_to(ROOT).as_posix()
 
 
 def parse_semver(v: str) -> tuple[int, int, int] | None:

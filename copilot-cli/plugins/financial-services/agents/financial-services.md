@@ -80,4 +80,4 @@ All slash commands are bundled in this plugin's `commands/` directory and select
 
 ## Bundled MCP connectors
 
-This plugin ships `.mcp.json` with the same 12 connectors the npx extension installs (factset, daloopa, capiq, lseg, moodys, msft365, box, pitchbook, sec, web, polygon, alpaca). All ship **disabled** - enable individually in the host's `/mcp` UI before invoking workflows that depend on external data.
+This plugin's `.mcp.json` ships **empty** (the plugin host connects to every server listed there on load). The catalog of 12 connectors the npx extension offers (daloopa, morningstar, sp-global, factset, moodys, mtnewswire, aiera, lseg, pitchbook, chronograph, egnyte, box) is in the sibling `.mcp.json.template`. If a workflow needs external data and the connector isn't configured, tell the user to copy that connector's block from `.mcp.json.template` into `.mcp.json`'s `mcpServers`, supply credentials per the provider docs, and restart - don't invent data in its place.

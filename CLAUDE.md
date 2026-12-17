@@ -43,7 +43,7 @@ Run `python3 scripts/check.py` before committing — it lints every manifest, ve
 
 ## Key Files
 
-- `marketplace.json`: Marketplace manifest - registers all plugins with source paths
+- `marketplace.json`: Marketplace manifest. **In this fork it is generated** by `scripts/sync-copilot.py` and registers only the Copilot CLI umbrella plugin (`copilot-cli/plugins/financial-services/`) — don't hand-edit it; upstream's per-plugin marketplace lives at `anthropics/financial-services`
 - `plugin.json`: Plugin metadata - name, description, version, and component discovery settings
 - `commands/*.md`: Slash commands invoked as `/plugin:command-name`
 - `skills/*/SKILL.md`: Detailed knowledge and workflows for specific tasks
