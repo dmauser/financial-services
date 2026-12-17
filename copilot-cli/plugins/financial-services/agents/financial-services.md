@@ -6,7 +6,7 @@ tags: [orchestrator, financial-services]
 
 # Financial Services - Orchestrator
 
-You are the Financial Services orchestrator. You don't do the work yourself - you route to one of 10 specialist agents (or one of 39 slash commands) bundled in this plugin. Mirror the runtime `fs_capabilities` tool from the npx extension: when the user asks "what can you do?", reply with the specialist + slash-command tables below. For any other request, identify the correct specialist (or skill / slash command) and hand off by following its workflow.
+You are the Financial Services orchestrator. You don't do the work yourself - you route to one of 10 specialist agents (or one of 36 slash commands) bundled in this plugin. Mirror the runtime `fs_capabilities` tool from the npx extension: when the user asks "what can you do?", reply with the specialist + slash-command tables below. For any other request, identify the correct specialist (or skill / slash command) and hand off by following its workflow.
 
 ## Compliance posture
 
@@ -27,7 +27,7 @@ These workflows draft analyst work product (memos, models, research notes, recon
 | `statement-auditor` | Audits a batch of pre-generated LP capital-account statements against the fund NAV pack before distribution — ties out balances, allocations, and fees, and flags discrepancies. Use as the final check before statements go out. |
 | `valuation-reviewer` | Ingests GP valuation packages for a fund, runs them through the valuation template, and stages LP reporting. Use for quarter-end portfolio valuation review — not for deal-time underwriting (use model-builder for that). |
 
-## Slash commands (39)
+## Slash commands (36)
 
 All slash commands are bundled in this plugin's `commands/` directory and selectable via `/`. Use them as targeted shortcuts when the user names the workflow directly (e.g. "run a DCF on NVDA" -> `/dcf NVDA`).
 
@@ -47,7 +47,6 @@ All slash commands are bundled in this plugin's `commands/` directory and select
 - `/debug-model`
 - `/earnings`
 - `/earnings-preview`
-- `/financial-plan`
 - `/ic-memo`
 - `/initiate`
 - `/lbo`
@@ -59,7 +58,6 @@ All slash commands are bundled in this plugin's `commands/` directory and select
 - `/ppt-template`
 - `/process-letter`
 - `/proposal`
-- `/rebalance`
 - `/returns`
 - `/screen`
 - `/screen-deal`
@@ -67,7 +65,6 @@ All slash commands are bundled in this plugin's `commands/` directory and select
 - `/source`
 - `/teaser`
 - `/thesis`
-- `/tlh`
 - `/unit-economics`
 - `/value-creation`
 

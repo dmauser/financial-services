@@ -147,12 +147,25 @@ for yml in sorted(MANAGED.rglob("*.yaml")):
 import filecmp  # noqa: E402
 import re  # noqa: E402
 
+# Skills whose vertical source was removed upstream and that now live only in
+# an agent bundle (upstream #349 removed the wealth-management vertical but kept
+# these in meeting-prep-agent). The agent bundle is their canonical copy.
+AGENT_OWNED_SKILLS = {
+    "meeting-prep-agent/client-report",
+    "meeting-prep-agent/client-review",
+    "meeting-prep-agent/investment-proposal",
+}
 src_by_name = {p.name: p for p in PLUGINS.glob("vertical-plugins/*/skills/*") if p.is_dir()}
 for bundled in sorted(PLUGINS.glob("agent-plugins/*/skills/*")):
     if not bundled.is_dir():
         continue
     src = src_by_name.get(bundled.name)
     if not src:
+        if f"{bundled.parent.parent.name}/{bundled.name}" in AGENT_OWNED_SKILLS:
+            checked += 1
+            if not (bundled / "SKILL.md").is_file():
+                err(f"bundled-skill: {rel(bundled)}: agent-owned skill has no SKILL.md")
+            continue
         err(f"bundled-skill: {rel(bundled)}: no vertical-plugins source named '{bundled.name}'")
         continue
     cmp = filecmp.dircmp(src, bundled)
@@ -206,6 +219,13 @@ if COPILOT.is_dir():
                 if _walk(cmp):
                     err(f"copilot-mirror: {rel(dst_sk)}/ drifted from {rel(src_sk)}/ "
                         f"(run scripts/sync-copilot.py)")
+    # 4d.1b no specialist mirror without an agent-plugins/ source
+    if spec_root.is_dir():
+        src_slugs = {p.name for p in (PLUGINS / "agent-plugins").iterdir() if p.is_dir()}
+        for d in sorted(p for p in spec_root.iterdir() if p.is_dir()):
+            if d.name not in src_slugs:
+                err(f"copilot-mirror: orphaned {rel(d)}/ has no plugins/agent-plugins/ source "
+                    f"(run scripts/sync-copilot.py)")
     # 4d.2 each vertical's skills/ and commands/ match its plugins/vertical-plugins/ source
     vert_root = COPILOT / "verticals"
     src_verticals = []
@@ -213,6 +233,23 @@ if COPILOT.is_dir():
         d = PLUGINS / vp_root
         if d.is_dir():
             src_verticals.extend(p for p in d.iterdir() if p.is_dir())
+    if vert_root.is_dir():
+        src_names = {p.name for p in src_verticals}
+        for d in sorted(p for p in vert_root.iterdir() if p.is_dir()):
+            if d.name not in src_names:
+                err(f"copilot-mirror: orphaned {rel(d)}/ has no plugins/ vertical source "
+                    f"(run scripts/sync-copilot.py)")
+    # 4d.2b every MAPPING.md row points at a file that exists
+    mapping = COPILOT / "commands" / "MAPPING.md"
+    if mapping.is_file():
+        for line in mapping.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip() for c in line.split("|")[1:-1]]
+            if len(cells) == 4 and cells[2] in ("agent", "skill"):
+                checked += 1
+                src_rel = cells[3].strip("`")
+                if not (COPILOT / src_rel).is_file():
+                    err(f"copilot-commands: {cells[0]} -> {src_rel} does not exist "
+                        f"(edit copilot-cli/commands/MAPPING.md)")
     for src in sorted(src_verticals):
         for sub in ("skills", "commands"):
             s = src / sub
@@ -306,6 +343,31 @@ for d in sorted(MANAGED.iterdir()):
     for req in ("agent.yaml", "README.md", "steering-examples.json"):
         if not (d / req).is_file():
             err(f"missing: {rel(d)}/{req}")
+
+# --- 6. PowerShell scripts must be pure ASCII -------------------------------
+# Windows PowerShell 5.1 -- still the default shell on managed Windows -- reads
+# a .ps1 with no BOM using the machine's ANSI code page, not UTF-8. A smart dash
+# or curly quote then decodes to mojibake that can contain a literal '"',
+# which terminates a string mid-file and makes the whole script fail to PARSE.
+# It is invisible on macOS and total on Windows, so gate it here.
+ASCII_ONLY_SUFFIXES = {".ps1", ".psm1", ".psd1"}
+for ps in sorted(ROOT.rglob("*.ps1")):
+    if any(part in {".git", "node_modules"} for part in ps.parts):
+        continue
+    checked += 1
+    raw = ps.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        continue  # an explicit BOM tells PS 5.1 it is UTF-8; then non-ASCII is fine
+    for lineno, line in enumerate(raw.split(b"\n"), 1):
+        bad = sorted({b for b in line if b > 0x7F})
+        if bad:
+            chars = ", ".join(f"0x{b:02x}" for b in bad[:5])
+            err(
+                f"non-ascii: {rel(ps)}:{lineno}: byte(s) {chars} in a .ps1 with no "
+                f"UTF-8 BOM -- Windows PowerShell 5.1 will mis-decode this and may "
+                f"fail to parse the file. Use ASCII (-- for an em dash) or add a BOM."
+            )
+            break
 
 # --- report ----------------------------------------------------------------
 if errors:

@@ -9,7 +9,7 @@ This subdirectory packages the repo's agents, skills, and MCP connectors as a **
 
 - **10 specialist agents** under [`extensions/financial-services/specialists/`](./extensions/financial-services/specialists) - one per workflow (pitch deck, GL recon, earnings, KYC, ...).
 - **9 verticals** of skills + commands under [`verticals/`](./verticals) (financial-analysis, investment-banking, equity-research, private-equity, wealth-management, fund-admin, operations, lseg, spglobal).
-- **39 slash commands** at [`commands/`](./commands) - 12 expressed as agents, 27 as trigger-only skills. See [`commands/MAPPING.md`](./commands/MAPPING.md).
+- **36 slash commands** at [`commands/`](./commands) - 11 expressed as agents, 25 as trigger-only skills. See [`commands/MAPPING.md`](./commands/MAPPING.md).
 - **12 MCP connectors** in [`mcp/.mcp.json.template`](./mcp/.mcp.json.template), all disabled by default; flip them on individually with the CLI.
 - **Compliance + house-style instructions** under [`instructions/`](./instructions), loaded ambiently in every session.
 
@@ -49,7 +49,7 @@ After install, restart Copilot CLI (or run `/restart`) and confirm with `/env` t
 # 1. Register the marketplace (one-time)
 copilot plugin marketplace add dmauser/financial-services
 
-# 2. Install the umbrella (all 10 specialists + 66 skills + 39 slash commands + orchestrator)
+# 2. Install the umbrella (all 10 specialists + 63 skills + 36 slash commands + orchestrator)
 copilot plugin install financial-services@financial-services-copilot
 
 # 3. Verify

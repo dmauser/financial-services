@@ -59,6 +59,16 @@ def copy_file(src: Path, dst: Path) -> bool:
     return True
 
 
+def _prune_orphans(mirror_root: Path, keep: set[str]) -> None:
+    """Remove mirror dirs whose source was deleted upstream (e.g. a removed vertical)."""
+    if not mirror_root.is_dir():
+        return
+    for d in mirror_root.iterdir():
+        if d.is_dir() and d.name not in keep:
+            print(f"sync-copilot: pruning orphaned mirror {d.relative_to(ROOT).as_posix()}/")
+            shutil.rmtree(d)
+
+
 def sync_specialists() -> tuple[int, int]:
     files = 0
     slugs = 0
@@ -66,7 +76,9 @@ def sync_specialists() -> tuple[int, int]:
     src_root = PLUGINS / "agent-plugins"
     if not src_root.is_dir():
         return 0, 0
-    for src_slug in sorted(p for p in src_root.iterdir() if p.is_dir()):
+    src_slugs = sorted(p for p in src_root.iterdir() if p.is_dir())
+    _prune_orphans(SPECIALIST_ROOT, {p.name for p in src_slugs})
+    for src_slug in src_slugs:
         slug = src_slug.name
         slugs += 1
         # System prompt
@@ -98,6 +110,7 @@ def sync_verticals() -> tuple[int, int]:
     if pb.is_dir():
         sources.extend(sorted(p for p in pb.iterdir() if p.is_dir()))
 
+    _prune_orphans(VERTICAL_ROOT, {p.name for p in sources})
     for src in sources:
         verticals += 1
         dst = VERTICAL_ROOT / src.name
